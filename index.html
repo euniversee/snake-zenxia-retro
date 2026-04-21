@@ -52,7 +52,7 @@
       rgba(0,0,0,0.12) 3px,
       rgba(0,0,0,0.12) 6px
     );
-    mix-blend-mode: multiply;
+    transform: translateZ(0);
   }
 
   /* ═══ CRT VIGNETTE ═══ */
@@ -1451,11 +1451,16 @@ function drawPixelEyes(seg) {
   }
 }
 
-// RAF loop for jackpot animation
-function renderLoop() {
+let lastRender = 0;
+// RAF loop for jackpot animation capped at ~20 FPS for performance
+function renderLoop(time) {
   if (!gameRunning) return;
-  if (jackpot || jpFlashFrames > 0) drawGame();
   requestAnimationFrame(renderLoop);
+  if (time - lastRender < 50) return; 
+  if (jackpot || jpFlashFrames > 0) {
+    drawGame();
+    lastRender = time;
+  }
 }
 
 // ══════════════════════════════════════════
